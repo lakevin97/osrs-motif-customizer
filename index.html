@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OSRS Clan Motif Customiser</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #1a1a1a;
+    --surface: #242424;
+    --surface2: #2e2e2e;
+    --border: rgba(255,255,255,0.1);
+    --border2: rgba(255,255,255,0.18);
+    --text: #e8e0d0;
+    --text-muted: #9a9080;
+    --text-dim: #6a6058;
+    --gold: #c8a850;
+    --amber: #d97706;
+    --blue: #2563eb;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .header h1 {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+  .header p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 270px;
+    gap: 16px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 680px) {
+    .layout { grid-template-columns: 1fr; }
+    .preview-panel { position: static !important; }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+
+  .color-row {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  .color-swatch {
+    width: 38px;
+    height: 38px;
+    border-radius: 7px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    position: relative;
+    transition: transform 0.12s, border-color 0.12s;
+    flex-shrink: 0;
+  }
+  .color-swatch:hover { transform: scale(1.12); }
+  .color-swatch.selected { border-color: var(--gold); transform: scale(1.12); }
+  .color-swatch.selected::after {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    color: white;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+  }
+
+  .slot-hint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+  .slot-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    gap: 8px;
+  }
+  .icon-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 8px 4px 7px;
+    min-height: 74px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: var(--bg);
+    transition: background 0.12s, border-color 0.12s, transform 0.1s;
+    font-family: inherit;
+  }
+  .icon-btn:hover { background: var(--surface2); border-color: var(--border2); transform: translateY(-1px); }
+  .icon-btn.selected-1 { background: #2a1a00; border: 2px solid var(--amber); }
+  .icon-btn.selected-2 { background: #001230; border: 2px solid var(--blue); }
+  .icon-btn img { width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; }
+  .icon-name { font-size: 10px; color: var(--text-muted); text-align: center; line-height: 1.25; word-break: break-word; }
+
+  .preview-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: sticky;
+    top: 20px;
+    align-self: start;
+  }
+  .preview-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .preview-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-dim);
+    align-self: flex-start;
+  }
+  .config-summary { font-size: 12px; color: var(--text-muted); text-align: center; line-height: 1.9; }
+  .config-summary strong { color: var(--text); font-weight: 500; }
+
+  .screenshot-tip {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-align: center;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>⚔ Clan Motif Customiser</h1>
+  <p>All 27 official OSRS icons · 8 clan colours · screenshot your design to share in Discord</p>
+</div>
+
+<div class="layout">
+
+  <!-- Left: controls -->
+  <div>
+    <div class="panel">
+      <div class="section-label">Background colour</div>
+      <div class="color-row" id="color-row"></div>
+
+      <div class="section-label">Icons — pick up to 2</div>
+      <div class="slot-hint">
+        <span class="slot-dot" style="background:var(--amber)"></span> Slot 1 (top)
+        <span class="slot-dot" style="background:var(--blue)"></span> Slot 2 (bottom)
+        <span>· click again to deselect</span>
+      </div>
+      <div class="icon-grid" id="icon-grid"></div>
+    </div>
+  </div>
+
+  <!-- Right: preview -->
+  <div class="preview-panel">
+    <div class="preview-box">
+
+      <div class="preview-label">Vexillum</div>
+      <svg width="100" height="132" viewBox="0 0 100 132" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">
+        <rect x="0" y="0" width="7" height="132" rx="3" fill="#a07830"/>
+        <rect x="1.5" y="0" width="2.5" height="132" rx="1" fill="#d4a050" opacity="0.6"/>
+        <circle cx="3.5" cy="0" r="5.5" fill="#d4a050" stroke="#a07830" stroke-width="1.2"/>
+        <rect x="9" y="2" width="85" height="108" rx="2" id="vex-bg" fill="#1a1a1a"/>
+        <rect x="9" y="2" width="42" height="108" id="vex-stripe" fill="#2e2e2e" opacity="0.5"/>
+        <line x1="17" y1="56" x2="86" y2="56" stroke="white" stroke-width="0.6" opacity="0.18"/>
+        <rect x="9" y="2" width="85" height="108" rx="2" fill="none" stroke="#5f4a1a" stroke-width="2.5"/>
+        <image id="vex-icon1" x="0" y="0" width="0" height="0" style="image-rendering:pixelated"/>
+        <image id="vex-icon2" x="0" y="0" width="0" height="0" style="image-rendering:pixelated"/>
+      </svg>
+
+      <div class="preview-label">Cloak</div>
+      <svg width="128" height="108" viewBox="0 0 128 108" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="cc">
+            <path d="M15,8 Q15,3 25,3 L103,3 Q113,3 113,8 L119,86 Q119,92 107,94 L85,96 Q74,98 64,98 Q54,98 43,96 L21,94 Q9,92 9,86 Z"/>
+          </clipPath>
+        </defs>
+        <path d="M15,8 Q15,3 25,3 L103,3 Q113,3 113,8 L119,86 Q119,92 107,94 L85,96 Q74,98 64,98 Q54,98 43,96 L21,94 Q9,92 9,86 Z" fill="#5f4a1a" stroke="#3d2e0d" stroke-width="1.5"/>
+        <rect x="15" y="4" width="98" height="92" id="cloak-bg" clip-path="url(#cc)" fill="#1a1a1a"/>
+        <rect x="15" y="4" width="49" height="92" id="cloak-stripe" clip-path="url(#cc)" fill="#2e2e2e" opacity="0.42"/>
+        <line x1="23" y1="50" x2="105" y2="50" stroke="white" stroke-width="0.6" opacity="0.16" clip-path="url(#cc)"/>
+        <image id="cloak-icon1" x="0" y="0" width="0" height="0" style="image-rendering:pixelated" clip-path="url(#cc)"/>
+        <image id="cloak-icon2" x="0" y="0" width="0" height="0" style="image-rendering:pixelated" clip-path="url(#cc)"/>
+      </svg>
+
+      <div class="config-summary" id="config-summary">
+        <strong>Colour:</strong> Black<br>
+        <strong>Icon 1:</strong> None<br>
+        <strong>Icon 2:</strong> None
+      </div>
+    </div>
+
+    <div class="screenshot-tip">
+      📸 Happy with your design?<br>Screenshot the preview and post it in Discord!
+    </div>
+  </div>
+
+</div>
+
+<script>
+const BASE = 'https://oldschool.runescape.wiki/images/';
+
+const COLORS = [
+  { name:'Black',               bg:'#1a1a1a', stripe:'#2e2e2e' },
+  { name:'Orange',              bg:'#b85400', stripe:'#d46810' },
+  { name:'Blue',                bg:'#003a8c', stripe:'#1450b8' },
+  { name:'Red',                 bg:'#8a0000', stripe:'#aa1818' },
+  { name:'Green',               bg:'#195800', stripe:'#267a00' },
+  { name:'Yellow',              bg:'#b09800', stripe:'#ccb010' },
+  { name:'Light blue',          bg:'#0e88bc', stripe:'#2aa0d0' },
+  { name:'Purple',              bg:'#560078', stripe:'#74009c' },
+];
+
+const ICONS = [
+  { name:'Dragon med helm',          file:'Clan_symbol_-_Dragon_med_helm.png' },
+  { name:'Compass',                  file:'Clan_symbol_-_Compass.png' },
+  { name:'Axe and pickaxe',          file:'Clan_symbol_-_Axe_and_pickaxe.png' },
+  { name:'Party hat',                file:'Clan_symbol_-_Party_hat.png' },
+  { name:'Bones',                    file:'Clan_symbol_-_Bones.png' },
+  { name:'Wizard hat',               file:'Clan_symbol_-_Wizard_hat.png' },
+  { name:'Holy star of Saradomin',   file:'Clan_symbol_-_Holy_star_of_Saradomin.png' },
+  { name:'Fish',                     file:'Clan_symbol_-_Fish.png' },
+  { name:'Tragedy',                  file:'Clan_symbol_-_Tragedy.png' },
+  { name:'Heart',                    file:'Clan_symbol_-_Heart.png' },
+  { name:'Robin hat',                file:'Clan_symbol_-_Robin_hat.png' },
+  { name:'Unholy symbol of Zamorak', file:'Clan_symbol_-_Unholy_symbol_of_Zamorak.png' },
+  { name:'Rake and spade',           file:'Clan_symbol_-_Rake_and_spade.png' },
+  { name:'Comedy',                   file:'Clan_symbol_-_Comedy.png' },
+  { name:'Swords',                   file:'Clan_symbol_-_Swords.png' },
+  { name:'Arrows',                   file:'Clan_symbol_-_Arrows.png' },
+  { name:'Icon of Guthix',           file:'Clan_symbol_-_Icon_of_Guthix.png' },
+  { name:'Hunter',                   file:'Clan_symbol_-_Hunter.png' },
+  { name:'Bob',                      file:'Clan_symbol_-_Bob.png' },
+  { name:'Mask',                     file:'Clan_symbol_-_Mask.png' },
+  { name:'Defence',                  file:'Clan_symbol_-_Defence.png' },
+  { name:'Cabbage',                  file:'Clan_symbol_-_Cabbage.png' },
+  { name:'Rose',                     file:'Clan_symbol_-_Rose.png' },
+  { name:'Ring',                     file:'Clan_symbol_-_Ring.png' },
+  { name:'Skull',                    file:'Clan_symbol_-_Skull.png' },
+  { name:'Iron',                     file:'Clan_symbol_-_Iron.png' },
+  { name:'Ultimate iron',            file:'Clan_symbol_-_Ultimate_iron.png' },
+];
+
+const state = { colorIdx: 0, slots: [null, null] };
+
+function iconUrl(idx) { return BASE + ICONS[idx].file; }
+
+function placeImg(id, iconIdx, cx, cy, size) {
+  const el = document.getElementById(id);
+  if (iconIdx === null) { el.setAttribute('width',0); el.setAttribute('height',0); el.setAttribute('href',''); return; }
+  el.setAttribute('href', iconUrl(iconIdx));
+  el.setAttribute('width', size); el.setAttribute('height', size);
+  el.setAttribute('x', cx - size/2); el.setAttribute('y', cy - size/2);
+}
+
+function renderColors() {
+  document.getElementById('color-row').innerHTML = COLORS.map((c,i) =>
+    `<div class="color-swatch${state.colorIdx===i?' selected':''}" style="background:${c.bg}" title="${c.name}" onclick="selectColor(${i})"></div>`
+  ).join('');
+}
+
+function renderIconGrid() {
+  document.getElementById('icon-grid').innerHTML = ICONS.map((icon,i) => {
+    const cls = state.slots[0]===i ? 'selected-1' : state.slots[1]===i ? 'selected-2' : '';
+    return `<button class="icon-btn ${cls}" onclick="selectIcon(${i})" title="${icon.name}">
+      <img src="${iconUrl(i)}" alt="${icon.name}" loading="lazy"/>
+      <span class="icon-name">${icon.name}</span>
+    </button>`;
+  }).join('');
+}
+
+function renderPreview() {
+  const c = COLORS[state.colorIdx];
+  document.getElementById('vex-bg').setAttribute('fill', c.bg);
+  document.getElementById('vex-stripe').setAttribute('fill', c.stripe);
+  placeImg('vex-icon1', state.slots[0], 51, 29, 38);
+  placeImg('vex-icon2', state.slots[1], 51, 83, 38);
+  document.getElementById('cloak-bg').setAttribute('fill', c.bg);
+  document.getElementById('cloak-stripe').setAttribute('fill', c.stripe);
+  placeImg('cloak-icon1', state.slots[0], 64, 27, 32);
+  placeImg('cloak-icon2', state.slots[1], 64, 73, 32);
+  const i1 = state.slots[0]!==null ? ICONS[state.slots[0]].name : 'None';
+  const i2 = state.slots[1]!==null ? ICONS[state.slots[1]].name : 'None';
+  document.getElementById('config-summary').innerHTML =
+    `<strong>Colour:</strong> ${c.name}<br><strong>Icon 1:</strong> ${i1}<br><strong>Icon 2:</strong> ${i2}`;
+}
+
+function selectColor(i) { state.colorIdx = i; renderColors(); renderPreview(); }
+
+function selectIcon(i) {
+  if (state.slots[0]===i) state.slots[0]=null;
+  else if (state.slots[1]===i) state.slots[1]=null;
+  else if (state.slots[0]===null) state.slots[0]=i;
+  else if (state.slots[1]===null) state.slots[1]=i;
+  else { state.slots[0]=state.slots[1]; state.slots[1]=i; }
+  renderIconGrid(); renderPreview();
+}
+
+renderColors();
+renderIconGrid();
+renderPreview();
+</script>
+</body>
+</html>
